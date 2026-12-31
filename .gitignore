@@ -2,9 +2,9 @@
 solver/*/Make/*/
 solver/*/lnInclude/
 
-# OpenFOAM case output (keep the 0/ initial conditions)
+# OpenFOAM case output (keep the 0.orig/ initial conditions)
 cases/*/[0-9]*
-!cases/*/0/
+!cases/*/0.orig/
 cases/*/constant/polyMesh/
 cases/*/processor*/
 cases/*/postProcessing/
@@ -13,3 +13,6 @@ cases/*/log.*
 cases/*/*.foam
 
 .DS_Store
+
+# Local test runs and working files (not part of the project)
+local/

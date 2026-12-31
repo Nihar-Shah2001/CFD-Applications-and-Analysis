@@ -142,7 +142,7 @@ def main():
         axes[0].set_ylim(min(cdw) - 0.2, max(cdw) + 0.2)  # skip the start-up spike
         axes[2].set_ylim(min(nuw) - 1, max(nuw) + 1)
         axes[-1].set_xlabel(r"$\tau$")
-        axes[0].set_title(f"{args.case.name}: St = {1 / period:.3f}, shaded = averaging window")
+        axes[0].set_title(f"{args.case.absolute().name}: St = {1 / period:.3f}, shaded = averaging window")
         fig.tight_layout()
         fig.savefig(args.plot, dpi=150)
         print(f"Plot saved to {args.plot}")

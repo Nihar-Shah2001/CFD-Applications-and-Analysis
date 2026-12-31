@@ -1,0 +1,32 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  OpenFOAM v2112: flow over a heated square cylinder, Re = 100
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      topoSetDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Select the cells outside the cylinder; subsetMesh keeps them.
+
+actions
+(
+    {
+        name    fluid;
+        type    cellSet;
+        action  new;
+        source  boxToCell;
+        box     (8.5 9.5 -1) (9.5 10.5 1);
+    }
+    {
+        name    fluid;
+        type    cellSet;
+        action  invert;
+    }
+);
+
+// ************************************************************************* //

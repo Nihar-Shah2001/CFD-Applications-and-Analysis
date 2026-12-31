@@ -10,6 +10,9 @@ then
 fi
 
 runApplication blockMesh
+runApplication topoSet
+runApplication subsetMesh -overwrite -patch cylinder fluid
+restore0Dir                                         # 0.orig -> 0, after the mesh is final
 runApplication checkMesh
 
 if [ "${1:-}" = "-serial" ]

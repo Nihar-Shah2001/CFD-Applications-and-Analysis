@@ -1,0 +1,6 @@
+Case:             isothermal
+Window:           t = 150 to 200 (6 lift cycles)
+Strouhal number:  0.1502  (period 6.657)
+Cd mean:          1.5163  (amplitude 0.0075)
+Cl amplitude:     0.2692  (rms 0.1903)
+Nu mean:          4.4566  (amplitude 0.0007)
