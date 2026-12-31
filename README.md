@@ -2,7 +2,7 @@
 
 CFD study from my summer research internship at the CFD Lab, IIT Bombay (June 2022), under Prof. Atul Sharma. I simulated 2-D laminar flow past a heated square cylinder at Re = 100 in OpenFOAM, and validated the results against the reference thesis results from Prof. Sharma's group.
 
-![Steady periodic state: velocity vectors, pressure with streamlines, vorticity, temperature, and the lift, drag and Nusselt number over time](media/steady-periodic.png)
+![Steady periodic state: velocity vectors, pressure with streamlines, vorticity, temperature, and the lift, drag and Nusselt number over time](media/images/steady-periodic.png)
 
 ## Problem
 
@@ -35,18 +35,25 @@ Unconfined flow over a square cylinder of side D at Re = 100, non-dimensionalise
 
 | | |
 |---|---|
-| Steady periodic state | [media/steady-periodic.mp4](media/steady-periodic.mp4) (27 MB) |
-| Transient start-up | [media/transient.mp4](media/transient.mp4) (53 MB) |
+| Steady periodic state | [media/videos/steady-periodic.mp4](media/videos/steady-periodic.mp4) (27 MB) |
+| Transient start-up | [media/videos/transient.mp4](media/videos/transient.mp4) (53 MB) |
 
-![Transient start-up: velocity, pressure, vorticity and temperature fields](media/transient.png)
+![Transient start-up: velocity, pressure, vorticity and temperature fields](media/images/transient.png)
 
 ## Repository contents
 
 ```
 docs/internship-report.pdf   full internship report (setup, solver changes, validation)
-media/                       result images and animations
+media/images/                result snapshots
+media/videos/                result animations (stored with Git LFS)
 ```
+
+The videos are stored with [Git LFS](https://git-lfs.com). Run `git lfs install` before cloning to download them; without it, a clone has only small pointer files in their place.
 
 ## Acknowledgements
 
 Prof. Atul Sharma (Department of Mechanical Engineering, IIT Bombay), for supervising the internship and allowing his thesis problem to be reproduced. The temperature-transport changes to `icoFoam` follow the OpenFOAM wiki guide by Mike Jaworski.
+
+## Licence
+
+[MIT](LICENSE)
