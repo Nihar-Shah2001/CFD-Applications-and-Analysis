@@ -15,17 +15,32 @@ Unconfined flow over a square cylinder of side D at Re = 100, non-dimensionalise
 
 ## Method
 
-- **Solver:** `icoFoam` (transient, incompressible, laminar) has no energy equation, so I built `my_icoFoam`. It adds a temperature field and solves `∂T/∂t + ∇·(φT) − ∇·(D_T ∇T) = 0` after each PISO loop, following the OpenFOAM wiki's *How to add temperature transport to icoFoam* guide. The discretisation is Gauss upwind for `div(phi,T)` and the solver is BiCCG with DILU for T.
-- **Mesh:** 4 blocks of 100 × 100 cells (40,000 cells), graded towards the cylinder walls, on the domain from the reference thesis. Grid independence was checked in non-dimensional form.
+This section describes the setup as the cases in this repository implement it. The original 2022 run is described [at the end of the section](#original-2022-run).
+
+- **Solver:** `icoFoam` (transient, incompressible, laminar) has no energy equation, so `my_icoFoam` adds one, following the OpenFOAM wiki guide *How to add temperature transport to icoFoam*. After each PISO loop it solves `∂T/∂t + ∇·(φT) − ∇·(D_T ∇T) = 0` for the non-dimensional temperature θ, using the corrected face flux φ. Temperature is a passive scalar here, with no buoyancy.
+- **Properties:** ν = 1/Re = 0.01. D<sub>T</sub> = ν/Pr = 0.0143, assuming Pr = 0.7 (air), because the report doesn't state a Prandtl number.
+- **Domain:** 26D × 20D, with the cylinder 8.5D from the inlet, 16.5D from the outlet and 9.5D from the top and bottom (5% blockage).
+- **Mesh:** 8 blocks around the cylinder, made with `blockMesh`. The cells next to the cylinder are 0.025D and grow geometrically towards the outer boundaries, giving 39,200 cells.
 - **Boundary conditions:**
 
   | Field | Cylinder walls | Inlet | Outlet | Top / bottom |
   |---|---|---|---|---|
   | p | zero gradient | zero gradient | fixed value 0 | symmetry plane |
   | U | no slip | uniform (1 0 0) | zero gradient | symmetry plane |
-  | T | uniform 1 | uniform 0 | zero gradient | symmetry plane |
+  | θ, case 1 | fixed value 1 | fixed value 0 | zero gradient | symmetry plane |
+  | θ, case 2 | fixed gradient 1 (unit heat flux into the fluid) | fixed value 0 | zero gradient | symmetry plane |
 
-- **Tools:** OpenFOAM v2112, ParaView for post-processing and animations, Tecplot 360 for plots. The run took about 36 hours in parallel on an Intel i5 workstation with 4 GB RAM, plus 6 hours to reconstruct the decomposed case.
+- **Numerics:** Euler time stepping with Δτ = 0.005, which keeps the maximum Courant number below 0.75. The schemes are Gauss linear for `div(phi,U)` and Gauss upwind for `div(phi,T)`. The linear solvers are PCG with DIC for p, symmetric Gauss-Seidel for U, and PBiCG with DILU for θ. The flow starts from rest and runs to τ = 200.
+- **Outputs:** the `forceCoeffs` function object records C<sub>D</sub> and C<sub>L</sub>. A coded function object records the area-averaged Nusselt number: the mean of ∂θ/∂n at the wall for case 1, and the mean of 1/θ<sub>w</sub> for case 2.
+
+### Original 2022 run
+
+The original case files were lost, and the cases in this repository were rebuilt in 2026 from the internship report. The original run differed in a few ways:
+
+- **Mesh:** the report describes 4 blocks of 100 × 100 cells (40,000 cells), graded by a factor of 100 towards the cylinder. A 4-block rectangular mesh can't leave a hole for the cylinder, so the rebuilt mesh uses the usual 8 blocks at about the same cell count.
+- **Grid independence:** this was checked in non-dimensional form in 2022. It hasn't been repeated for the rebuilt mesh.
+- **Temperature solver:** the 2022 run used BiCCG with DILU for T. That is the same method as PBiCG with DILU, under the solver name older OpenFOAM releases used.
+- **Tools and runtime:** OpenFOAM v2112, with ParaView for post-processing and animations and Tecplot 360 for plots. The run took about 36 hours in parallel on an Intel i5 workstation with 4 GB of RAM, plus 6 hours to reconstruct the decomposed case. The rebuilt isothermal case takes about 30 minutes on 4 cores of an Apple-silicon Mac.
 
 ## Results
 
@@ -42,7 +57,7 @@ Unconfined flow over a square cylinder of side D at Re = 100, non-dimensionalise
 
 ## Running the simulations
 
-The original case files were lost, so the solver and cases in this repository were rebuilt in 2026 from the report and tested on OpenFOAM v2112. To run them:
+The solver and cases need OpenFOAM v2112, and they have been tested on it. To run them:
 
 ```sh
 # Build the solver (Allrun also does this if my_icoFoam is missing)
@@ -53,20 +68,23 @@ cd ../../cases/isothermal && ./Allrun          # or ./Allrun -serial
 ./Allclean                                      # remove all output
 ```
 
-Each case runs from rest to τ = 200, with Δτ = 0.005. The transient start-up and the steady periodic state are the early and late parts of the same run. The results are written to:
+The transient start-up and the steady periodic state are the early and late parts of the same run. The results are written to:
 
 - `postProcessing/forceCoeffs/0/coefficient.dat`: C<sub>D</sub> and C<sub>L</sub> at every step
 - `postProcessing/nusselt.dat`: the cylinder's average Nusselt number at every step
 - the time directories (every 0.5): U, p and T fields for ParaView
 
-The rebuilt cases differ from the original description in four places:
+To summarise a finished run, use the analysis script. It needs only the Python standard library; the `--plot` option also needs matplotlib.
 
-- **Mesh:** a 4-block rectangular mesh can't leave a hole for the cylinder, so these cases use the usual 8 blocks around it. The cells next to the cylinder are 0.025D and grow outwards, giving 39,200 cells in total, close to the original 40,000.
-- **Domain:** the dimensions (26D × 20D, with 8.5D upstream and 16.5D downstream) were read off the report's mesh figure.
-- **Prandtl number:** the report doesn't give one, so Pr = 0.7 (air) is assumed, giving D<sub>T</sub> = ν/Pr.
-- **Heat-flux boundary condition:** in non-dimensional form, the constant-heat-flux wall has a temperature gradient of 1 into the fluid.
+```sh
+python3 scripts/analyse.py cases/isothermal                  # statistics over τ = 150 to the end
+python3 scripts/analyse.py cases/isothermal --start 100      # a different averaging window
+python3 scripts/analyse.py cases/isothermal --plot history.png
+```
 
-**Check of the rebuilt isothermal case.** One full run took 30 minutes on 4 cores of an Apple-silicon Mac. Shedding is fully developed by τ = 150. Over τ = 150–200 the run gives the values below, compared with the reference thesis plot in the report (τ = 333–339):
+It reports the Strouhal number (from the upward zero crossings of C<sub>L</sub>), the mean and amplitude of C<sub>D</sub>, the amplitude and rms of C<sub>L</sub>, and the mean Nusselt number.
+
+**Check of the rebuilt isothermal case.** Shedding is fully developed by τ = 150. Over τ = 150–200, `analyse.py` gives the values below, compared with the reference thesis plot in the report (τ = 333–339):
 
 | | Rebuilt case | Reference plot |
 |---|---|---|
@@ -83,6 +101,7 @@ The constant-heat-flux case uses the same mesh and flow settings. It has been te
 cases/isothermal/            case 1: constant wall temperature
 cases/constant-heat-flux/    case 2: constant heat flux
 solver/my_icoFoam/           icoFoam with temperature transport (OpenFOAM v2112)
+scripts/analyse.py           Strouhal number, drag, lift and Nusselt number from a finished run
 docs/internship-report.pdf   full internship report (setup, solver changes, validation)
 media/images/                result snapshots
 media/videos/                result animations (stored with Git LFS)
