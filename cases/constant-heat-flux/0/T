@@ -1,0 +1,54 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  OpenFOAM v2112: flow over a heated square cylinder, Re = 100
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      T;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Non-dimensional temperature theta = (T - T_inf)/(q" D / k).
+// Case 2: constant heat flux, -d(theta)/dn = 1 into the fluid.
+
+dimensions      [0 0 0 1 0 0 0];
+
+internalField   uniform 0;
+
+boundaryField
+{
+    inlet
+    {
+        type            fixedValue;
+        value           uniform 0;
+    }
+    outlet
+    {
+        type            zeroGradient;
+    }
+    cylinder
+    {
+        // OpenFOAM takes the gradient along the patch normal, which points out of
+        // the fluid and into the cylinder, so +1 means heat flows from the wall
+        // into the fluid.
+        type            fixedGradient;
+        gradient        uniform 1;
+    }
+    top
+    {
+        type            symmetryPlane;
+    }
+    bottom
+    {
+        type            symmetryPlane;
+    }
+    frontAndBack
+    {
+        type            empty;
+    }
+}
+
+// ************************************************************************* //

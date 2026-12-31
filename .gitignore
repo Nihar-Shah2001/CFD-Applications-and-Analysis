@@ -1,0 +1,15 @@
+# OpenFOAM solver build output
+solver/*/Make/*/
+solver/*/lnInclude/
+
+# OpenFOAM case output (keep the 0/ initial conditions)
+cases/*/[0-9]*
+!cases/*/0/
+cases/*/constant/polyMesh/
+cases/*/processor*/
+cases/*/postProcessing/
+cases/*/dynamicCode/
+cases/*/log.*
+cases/*/*.foam
+
+.DS_Store

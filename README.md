@@ -40,9 +40,49 @@ Unconfined flow over a square cylinder of side D at Re = 100, non-dimensionalise
 
 ![Transient start-up: velocity, pressure, vorticity and temperature fields](media/images/transient.png)
 
+## Running the simulations
+
+The original case files were lost, so the solver and cases in this repository were rebuilt in 2026 from the report and tested on OpenFOAM v2112. To run them:
+
+```sh
+# Build the solver (Allrun also does this if my_icoFoam is missing)
+cd solver/my_icoFoam && wmake
+
+# Run a case: blockMesh, checkMesh, decomposePar, 4-core run, reconstructPar
+cd ../../cases/isothermal && ./Allrun          # or ./Allrun -serial
+./Allclean                                      # remove all output
+```
+
+Each case runs from rest to τ = 200, with Δτ = 0.005. The transient start-up and the steady periodic state are the early and late parts of the same run. The results are written to:
+
+- `postProcessing/forceCoeffs/0/coefficient.dat`: C<sub>D</sub> and C<sub>L</sub> at every step
+- `postProcessing/nusselt.dat`: the cylinder's average Nusselt number at every step
+- the time directories (every 0.5): U, p and T fields for ParaView
+
+The rebuilt cases differ from the original description in four places:
+
+- **Mesh:** a 4-block rectangular mesh can't leave a hole for the cylinder, so these cases use the usual 8 blocks around it. The cells next to the cylinder are 0.025D and grow outwards, giving 39,200 cells in total, close to the original 40,000.
+- **Domain:** the dimensions (26D × 20D, with 8.5D upstream and 16.5D downstream) were read off the report's mesh figure.
+- **Prandtl number:** the report doesn't give one, so Pr = 0.7 (air) is assumed, giving D<sub>T</sub> = ν/Pr.
+- **Heat-flux boundary condition:** in non-dimensional form, the constant-heat-flux wall has a temperature gradient of 1 into the fluid.
+
+**Check of the rebuilt isothermal case.** One full run took 30 minutes on 4 cores of an Apple-silicon Mac. Shedding is fully developed by τ = 150. Over τ = 150–200 the run gives the values below, compared with the reference thesis plot in the report (τ = 333–339):
+
+| | Rebuilt case | Reference plot |
+|---|---|---|
+| Strouhal number | 0.149 | ≈ 0.149 (C<sub>L</sub> period ≈ 6.7) |
+| Mean C<sub>D</sub> | 1.51 | ≈ 1.50 (between 1.48 and 1.51) |
+| C<sub>L</sub> amplitude | 0.27 | ≈ 0.25 |
+| Mean Nu (Pr = 0.7) | 4.42 | not plotted |
+
+The constant-heat-flux case uses the same mesh and flow settings. It has been tested on a short run only.
+
 ## Repository contents
 
 ```
+cases/isothermal/            case 1: constant wall temperature
+cases/constant-heat-flux/    case 2: constant heat flux
+solver/my_icoFoam/           icoFoam with temperature transport (OpenFOAM v2112)
 docs/internship-report.pdf   full internship report (setup, solver changes, validation)
 media/images/                result snapshots
 media/videos/                result animations (stored with Git LFS)
@@ -56,4 +96,4 @@ Prof. Atul Sharma (Department of Mechanical Engineering, IIT Bombay), for superv
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](LICENSE), except `solver/my_icoFoam/`. That solver is a modified copy of OpenFOAM's `icoFoam`, so it is covered by OpenFOAM's licence, the [GNU GPL v3 or later](https://www.gnu.org/licenses/gpl-3.0.html), as its file headers state.

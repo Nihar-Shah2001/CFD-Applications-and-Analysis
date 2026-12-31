@@ -1,0 +1,21 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  OpenFOAM v2112: flow over a heated square cylinder, Re = 100
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      transportProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Non-dimensional: rho = 1, U = 1, D = 1, so nu = 1/Re.
+nu              [0 2 -1 0 0 0 0] 0.01;          // Re = 100
+
+// Thermal diffusivity DT = nu/Pr. The report does not state Pr; Pr = 0.7 (air)
+// is assumed here.
+DT              [0 2 -1 0 0 0 0] 0.0142857;
+
+// ************************************************************************* //

@@ -1,0 +1,141 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  OpenFOAM v2112: flow over a heated square cylinder, Re = 100
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Domain 26D x 20D, cylinder of side D = 1 at x = 8.5-9.5, y = 9.5-10.5:
+// 8.5D upstream, 16.5D downstream, 9.5D above and below (5% blockage).
+//
+// Eight blocks surround the cylinder (a 3 x 3 grid without its centre).
+// Cells next to the cylinder are 0.025D and grow geometrically outwards.
+// 39,200 cells in total.
+
+scale   1;
+
+vertices
+(
+    (0 0 -0.5)    // 0
+    (8.5 0 -0.5)    // 1
+    (9.5 0 -0.5)    // 2
+    (26 0 -0.5)    // 3
+    (0 9.5 -0.5)    // 4
+    (8.5 9.5 -0.5)    // 5
+    (9.5 9.5 -0.5)    // 6
+    (26 9.5 -0.5)    // 7
+    (0 10.5 -0.5)    // 8
+    (8.5 10.5 -0.5)    // 9
+    (9.5 10.5 -0.5)    // 10
+    (26 10.5 -0.5)    // 11
+    (0 20 -0.5)    // 12
+    (8.5 20 -0.5)    // 13
+    (9.5 20 -0.5)    // 14
+    (26 20 -0.5)    // 15
+    (0 0 0.5)    // 16
+    (8.5 0 0.5)    // 17
+    (9.5 0 0.5)    // 18
+    (26 0 0.5)    // 19
+    (0 9.5 0.5)    // 20
+    (8.5 9.5 0.5)    // 21
+    (9.5 9.5 0.5)    // 22
+    (26 9.5 0.5)    // 23
+    (0 10.5 0.5)    // 24
+    (8.5 10.5 0.5)    // 25
+    (9.5 10.5 0.5)    // 26
+    (26 10.5 0.5)    // 27
+    (0 20 0.5)    // 28
+    (8.5 20 0.5)    // 29
+    (9.5 20 0.5)    // 30
+    (26 20 0.5)    // 31
+);
+
+blocks
+(
+    hex (0 1 5 4 16 17 21 20) (70 65 1) simpleGrading (0.0736 0.0568 1)
+    hex (1 2 6 5 17 18 22 21) (40 65 1) simpleGrading (1 0.0568 1)
+    hex (2 3 7 6 18 19 23 22) (130 65 1) simpleGrading (14.53 0.0568 1)
+    hex (4 5 9 8 20 21 25 24) (70 40 1) simpleGrading (0.0736 1 1)
+    hex (6 7 11 10 22 23 27 26) (130 40 1) simpleGrading (14.53 1 1)
+    hex (8 9 13 12 24 25 29 28) (70 65 1) simpleGrading (0.0736 17.61 1)
+    hex (9 10 14 13 25 26 30 29) (40 65 1) simpleGrading (1 17.61 1)
+    hex (10 11 15 14 26 27 31 30) (130 65 1) simpleGrading (14.53 17.61 1)
+);
+
+edges
+(
+);
+
+boundary
+(
+    inlet
+    {
+        type patch;
+        faces
+        (
+            (0 16 20 4)
+            (4 20 24 8)
+            (8 24 28 12)
+        );
+    }
+    outlet
+    {
+        type patch;
+        faces
+        (
+            (3 7 23 19)
+            (7 11 27 23)
+            (11 15 31 27)
+        );
+    }
+    bottom
+    {
+        type symmetryPlane;
+        faces
+        (
+            (0 1 17 16)
+            (1 2 18 17)
+            (2 3 19 18)
+        );
+    }
+    top
+    {
+        type symmetryPlane;
+        faces
+        (
+            (12 28 29 13)
+            (13 29 30 14)
+            (14 30 31 15)
+        );
+    }
+    cylinder
+    {
+        type wall;
+        faces
+        (
+            (5 9 25 21)
+            (6 22 26 10)
+            (5 21 22 6)
+            (9 10 26 25)
+        );
+    }
+);
+
+defaultPatch
+{
+    name frontAndBack;
+    type empty;
+}
+
+mergePatchPairs
+(
+);
+
+
+// ************************************************************************* //

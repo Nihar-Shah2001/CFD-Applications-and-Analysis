@@ -1,0 +1,92 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  OpenFOAM v2112: flow over a heated square cylinder, Re = 100
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     my_icoFoam;
+
+startFrom       latestTime;
+startTime       0;
+stopAt          endTime;
+endTime         200;            // the start-up transient, then periodic shedding
+
+deltaT          0.005;          // Courant number about 0.3 next to the cylinder
+
+writeControl    runTime;
+writeInterval   0.5;
+purgeWrite      0;
+writeFormat     binary;
+writePrecision  8;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+
+runTimeModifiable true;
+
+functions
+{
+    // Lift and drag coefficients: postProcessing/forceCoeffs/0/coefficient.dat
+    forceCoeffs
+    {
+        type            forceCoeffs;
+        libs            (forces);
+        writeControl    timeStep;
+        writeInterval   1;
+
+        patches         (cylinder);
+        rho             rhoInf;
+        rhoInf          1;
+        CofR            (9 10 0);
+        liftDir         (0 1 0);
+        dragDir         (1 0 0);
+        pitchAxis       (0 0 1);
+        magUInf         1;
+        lRef            1;
+        Aref            1;      // D x span, span = 1
+    }
+
+    // Average Nusselt number on the cylinder, written to postProcessing/nusselt.dat
+    nusselt
+    {
+        type            coded;
+        libs            (utilityFunctionObjects);
+        name            nusselt;
+        executeControl  timeStep;
+        executeInterval 1;
+
+        codeExecute
+        #{
+            const volScalarField& T = mesh().lookupObject<volScalarField>("T");
+            const label patchi = mesh().boundaryMesh().findPatchID("cylinder");
+            const fvPatchScalarField& Tp = T.boundaryField()[patchi];
+            const scalarField& magSf = mesh().magSf().boundaryField()[patchi];
+
+            // Local Nu = -d(theta)/dn into the fluid = snGrad(theta) on this patch
+            const scalarField snGradT(Tp.snGrad());
+            const scalar Nu = gSum(snGradT*magSf)/gSum(magSf);
+
+            if (Pstream::master())
+            {
+                const fileName dir(mesh().time().globalPath()/"postProcessing");
+                mkDir(dir);
+                OFstream os
+                (
+                    dir/"nusselt.dat",
+                    IOstreamOption(),
+                    true    // append
+                );
+                os  << mesh().time().value() << token::TAB << Nu << nl;
+            }
+        #};
+    }
+}
+
+// ************************************************************************* //
