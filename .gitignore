@@ -14,5 +14,5 @@ cases/*/*.foam
 
 .DS_Store
 
-# Local test runs and working files (not part of the project)
-local/
+# Python environment for scripts/analyse.py --plot
+.venv/
